@@ -9,7 +9,7 @@ class TestTaiwanIDValidator:
         """測試有效的身分證字號"""
         # 有效的範例
         assert validate_taiwan_id("A123456789")
-        assert validate_taiwan_id("B123456789")
+        assert validate_taiwan_id("B123456780")  # 修正為有效的檢查碼
         assert validate_taiwan_id("a123456789")  # 小寫也應該接受
     
     def test_invalid_format(self):
@@ -30,3 +30,4 @@ class TestTaiwanIDValidator:
     def test_case_insensitive(self):
         """測試大小寫不敏感"""
         assert validate_taiwan_id("a123456789") == validate_taiwan_id("A123456789")
+        assert validate_taiwan_id("b123456780") == validate_taiwan_id("B123456780")
