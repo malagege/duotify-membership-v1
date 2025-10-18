@@ -5,6 +5,8 @@
 **Status**: Draft  
 **Input**: User description: "$ARGUMENTS"
 
+**⚠️ CONSTITUTION REQUIREMENT**: This specification MUST be written in Traditional Chinese (zh-TW) as mandated by the project constitution.
+
 ## User Scenarios & Testing *(mandatory)*
 
 <!--
