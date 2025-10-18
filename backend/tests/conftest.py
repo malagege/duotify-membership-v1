@@ -3,7 +3,7 @@ import sys
 from pathlib import Path
 
 # Add backend to path so we can import app
-backend_path = Path(__file__).parent.parent.parent
+backend_path = Path(__file__).parent.parent
 sys.path.insert(0, str(backend_path))
 
 from app import create_app, db
