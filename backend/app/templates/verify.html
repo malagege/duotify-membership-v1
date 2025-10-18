@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Duotify - 驗證帳號</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 500px;
+            padding: 40px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        
+        .code-input-group {
+            display: flex;
+            gap: 10px;
+            margin: 30px 0;
+            justify-content: center;
+        }
+        
+        .code-input {
+            width: 45px;
+            height: 45px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            transition: border-color 0.3s;
+        }
+        
+        .code-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .help-text {
+            text-align: center;
+            color: #999;
+            font-size: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+            margin-top: 10px;
+        }
+        
+        .btn-secondary:hover {
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .timer {
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+            margin-top: 20px;
+        }
+        
+        .alert {
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+        
+        .alert-error {
+            background-color: #fee;
+            color: #c33;
+            border-left: 4px solid #c33;
+        }
+        
+        .alert-success {
+            background-color: #efe;
+            color: #3c3;
+            border-left: 4px solid #3c3;
+        }
+        
+        .alert-warning {
+            background-color: #ffeaa7;
+            color: #d63031;
+            border-left: 4px solid #d63031;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .footer a {
+            color: #667eea;
+            text-decoration: none;
+        }
+        
+        .footer a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>驗證您的帳號</h1>
+            <p>我們已寄送 6 位數驗證碼至您的電子郵件信箱<br>請輸入驗證碼以完成帳號設定</p>
+        </div>
+        
+        <div id="alertBox"></div>
+        
+        <form id="verifyForm">
+            <div class="help-text">請輸入您收到的 6 位驗證碼</div>
+            
+            <div class="code-input-group">
+                <input type="text" class="code-input" maxlength="1" pattern="[0-9]" data-index="0" required>
+                <input type="text" class="code-input" maxlength="1" pattern="[0-9]" data-index="1" required>
+                <input type="text" class="code-input" maxlength="1" pattern="[0-9]" data-index="2" required>
+                <input type="text" class="code-input" maxlength="1" pattern="[0-9]" data-index="3" required>
+                <input type="text" class="code-input" maxlength="1" pattern="[0-9]" data-index="4" required>
+                <input type="text" class="code-input" maxlength="1" pattern="[0-9]" data-index="5" required>
+            </div>
+            
+            <button type="submit" class="btn">驗證</button>
+            <button type="button" class="btn btn-secondary" id="resendBtn">重新寄送驗證碼</button>
+        </form>
+        
+        <div class="timer">
+            <p>驗證碼有效期：<span id="countdown">5:00</span></p>
+        </div>
+        
+        <div class="footer">
+            <a href="/register.html">返回註冊</a>
+        </div>
+    </div>
+    
+    <script>
+        let memberId = new URLSearchParams(window.location.search).get('member_id');
+        
+        if (!memberId) {
+            showAlert('錯誤', '無法取得會員 ID，請重新註冊', 'error');
+        }
+        
+        // 設定倒數計時器（5 分鐘）
+        let timeLeft = 300;
+        const countdownEl = document.getElementById('countdown');
+        
+        function updateCountdown() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            countdownEl.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+            
+            if (timeLeft <= 0) {
+                showAlert('警告', '驗證碼已過期，請重新寄送', 'warning');
+                document.getElementById('verifyForm').style.display = 'none';
+            } else {
+                timeLeft--;
+                setTimeout(updateCountdown, 1000);
+            }
+        }
+        
+        updateCountdown();
+        
+        // 驗證碼輸入處理
+        document.querySelectorAll('.code-input').forEach((input, index) => {
+            input.addEventListener('input', (e) => {
+                if (e.target.value.length === 1 && index < 5) {
+                    document.querySelectorAll('.code-input')[index + 1].focus();
+                }
+            });
+            
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Backspace' && e.target.value === '' && index > 0) {
+                    document.querySelectorAll('.code-input')[index - 1].focus();
+                }
+            });
+        });
+        
+        // 表單提交
+        document.getElementById('verifyForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const codeInputs = document.querySelectorAll('.code-input');
+            const code = Array.from(codeInputs).map(input => input.value).join('');
+            
+            if (code.length !== 6) {
+                showAlert('錯誤', '請輸入 6 位驗證碼', 'error');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/verify', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        member_id: parseInt(memberId),
+                        code: code
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showAlert('成功', data.message, 'success');
+                    setTimeout(() => {
+                        window.location.href = '/login.html';
+                    }, 2000);
+                } else {
+                    showAlert('錯誤', data.error, 'error');
+                    if (response.status === 410) {
+                        document.getElementById('verifyForm').style.display = 'none';
+                    }
+                }
+            } catch (error) {
+                showAlert('錯誤', '請求失敗，請檢查網路連線', 'error');
+            }
+        });
+        
+        // 重新寄送驗證碼
+        document.getElementById('resendBtn').addEventListener('click', async () => {
+            try {
+                const response = await fetch('/api/resend-code', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        member_id: parseInt(memberId)
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showAlert('成功', data.message, 'success');
+                    // 重設倒數計時器
+                    timeLeft = 300;
+                } else {
+                    if (response.status === 429) {
+                        showAlert('警告', `${data.error} (剩餘 ${data.retry_after} 秒)`, 'warning');
+                    } else {
+                        showAlert('錯誤', data.error, 'error');
+                    }
+                }
+            } catch (error) {
+                showAlert('錯誤', '請求失敗，請檢查網路連線', 'error');
+            }
+        });
+        
+        function showAlert(title, message, type) {
+            const alertBox = document.getElementById('alertBox');
+            const alertClass = `alert-${type}`;
+            alertBox.innerHTML = `<div class="alert ${alertClass}"><strong>${title}:</strong> ${message}</div>`;
+        }
+    </script>
+</body>
+</html>

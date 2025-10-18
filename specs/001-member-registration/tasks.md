@@ -22,14 +22,14 @@
 
 **Purpose**: 專案初始化與基礎結構建立
 
-- [ ] T001 建立專案目錄結構：backend/app/{models,routes,services,validators,templates/emails}, backend/tests/{contract,integration,unit}
-- [ ] T002 建立 requirements.txt 並安裝相依套件：Flask 3.0+, SQLAlchemy 2.0+, Flask-Migrate, Flask-Mail, Flask-WTF, WTForms, pytest, pytest-flask, pytest-cov, python-dotenv
-- [ ] T003 [P] 建立 .env 環境變數設定檔（FLASK_APP, FLASK_ENV, SECRET_KEY, DATABASE_URL, MAIL_SERVER）
-- [ ] T004 [P] 建立 .gitignore 檔案（排除 venv/, *.pyc, .env, *.db, __pycache__/）
-- [ ] T005 建立 backend/config.py 設定檔（Config class with database, mail, secret key configuration）
-- [ ] T006 建立 backend/app/__init__.py Flask app factory（初始化 db, migrate, mail extensions）
-- [ ] T007 建立 backend/run.py 應用程式進入點
-- [ ] T008 [P] 建立所有模組的 __init__.py 檔案（models, routes, services, validators）
+- [x] T001 建立專案目錄結構：backend/app/{models,routes,services,validators,templates/emails}, backend/tests/{contract,integration,unit}
+- [x] T002 建立 requirements.txt 並安裝相依套件：Flask 3.0+, SQLAlchemy 2.0+, Flask-Migrate, Flask-Mail, Flask-WTF, WTForms, pytest, pytest-flask, pytest-cov, python-dotenv
+- [x] T003 [P] 建立 .env 環境變數設定檔（FLASK_APP, FLASK_ENV, SECRET_KEY, DATABASE_URL, MAIL_SERVER）
+- [x] T004 [P] 建立 .gitignore 檔案（排除 venv/, *.pyc, .env, *.db, __pycache__/）
+- [x] T005 建立 backend/config.py 設定檔（Config class with database, mail, secret key configuration）
+- [x] T006 建立 backend/app/__init__.py Flask app factory（初始化 db, migrate, mail extensions）
+- [x] T007 建立 backend/run.py 應用程式進入點
+- [x] T008 [P] 建立所有模組的 __init__.py 檔案（models, routes, services, validators）
 
 ---
 
@@ -39,14 +39,14 @@
 
 **⚠️ CRITICAL**: 使用者故事無法在此階段完成前開始實作
 
-- [ ] T009 初始化 Flask-Migrate: `flask db init`
-- [ ] T010 [P] 實作 Member model 在 backend/app/models/member.py（參考 data-model.md 定義）
-- [ ] T011 [P] 實作 VerificationCode model 在 backend/app/models/verification.py（參考 data-model.md 定義）
-- [ ] T012 建立資料庫 migration: `flask db migrate -m "Create member and verification_code tables"`
-- [ ] T013 執行 migration: `flask db upgrade`
-- [ ] T014 [P] 實作台灣身分證字號驗證器在 backend/app/validators/taiwan_id.py（包含格式與檢查碼驗證）
-- [ ] T015 [P] 設定 pytest 測試環境在 backend/tests/conftest.py（包含 app fixture, db fixture, client fixture）
-- [ ] T016 [P] 建立 E-Mail 模板目錄結構與基礎樣式
+- [x] T009 初始化 Flask-Migrate: `flask db init`
+- [x] T010 [P] 實作 Member model 在 backend/app/models/member.py（參考 data-model.md 定義）
+- [x] T011 [P] 實作 VerificationCode model 在 backend/app/models/verification.py（參考 data-model.md 定義）
+- [x] T012 建立資料庫 migration: `flask db migrate -m "Create member and verification_code tables"`
+- [x] T013 執行 migration: `flask db upgrade`
+- [x] T014 [P] 實作台灣身分證字號驗證器在 backend/app/validators/taiwan_id.py（包含格式與檢查碼驗證）
+- [x] T015 [P] 設定 pytest 測試環境在 backend/tests/conftest.py（包含 app fixture, db fixture, client fixture）
+- [x] T016 [P] 建立 E-Mail 模板目錄結構與基礎樣式
 
 **Checkpoint**: 基礎設施就緒 - 使用者故事實作現在可以並行開始
 
@@ -60,32 +60,32 @@
 
 ### 實作任務 - User Story 1
 
-- [ ] T017 [P] [US1] 實作註冊服務層在 backend/app/services/registration.py（包含：建立會員、密碼加密、身分證查重）
-- [ ] T018 [P] [US1] 實作驗證碼服務層在 backend/app/services/verification.py（包含：產生驗證碼、檢查過期、標記已使用）
-- [ ] T019 [P] [US1] 實作 E-Mail 寄送服務在 backend/app/services/email.py（使用 Flask-Mail 寄送驗證碼）
-- [ ] T020 [US1] 實作註冊 API 路由在 backend/app/routes/auth.py - POST /api/register（呼叫 registration service）
-- [ ] T021 [US1] 實作驗證 API 路由在 backend/app/routes/auth.py - POST /api/verify（呼叫 verification service）
-- [ ] T022 [US1] 實作重新寄送驗證碼 API 在 backend/app/routes/auth.py - POST /api/resend-code（包含 1 分鐘間隔限制）
-- [ ] T023 [US1] 實作登入 API 路由在 backend/app/routes/auth.py - POST /api/login（回傳驗證狀態與功能限制資訊）
-- [ ] T024 [P] [US1] 建立註冊表單 HTML 模板在 backend/app/templates/register.html（包含身分證、姓名、E-Mail、密碼欄位）
-- [ ] T025 [P] [US1] 建立驗證頁面 HTML 模板在 backend/app/templates/verify.html（包含 6 位數驗證碼輸入）
-- [ ] T026 [P] [US1] 建立驗證碼 E-Mail HTML 模板在 backend/app/templates/emails/verification.html（包含驗證碼與說明）
-- [ ] T027 [US1] 在 backend/app/__init__.py 註冊 auth blueprint
+- [x] T017 [P] [US1] 實作註冊服務層在 backend/app/services/registration.py（包含：建立會員、密碼加密、身分證查重）
+- [x] T018 [P] [US1] 實作驗證碼服務層在 backend/app/services/verification.py（包含：產生驗證碼、檢查過期、標記已使用）
+- [x] T019 [P] [US1] 實作 E-Mail 寄送服務在 backend/app/services/email.py（使用 Flask-Mail 寄送驗證碼）
+- [x] T020 [US1] 實作註冊 API 路由在 backend/app/routes/auth.py - POST /api/register（呼叫 registration service）
+- [x] T021 [US1] 實作驗證 API 路由在 backend/app/routes/auth.py - POST /api/verify（呼叫 verification service）
+- [x] T022 [US1] 實作重新寄送驗證碼 API 在 backend/app/routes/auth.py - POST /api/resend-code（包含 1 分鐘間隔限制）
+- [x] T023 [US1] 實作登入 API 路由在 backend/app/routes/auth.py - POST /api/login（回傳驗證狀態與功能限制資訊）
+- [x] T024 [P] [US1] 建立註冊表單 HTML 模板在 backend/app/templates/register.html（包含身分證、姓名、E-Mail、密碼欄位）
+- [x] T025 [P] [US1] 建立驗證頁面 HTML 模板在 backend/app/templates/verify.html（包含 6 位數驗證碼輸入）
+- [x] T026 [P] [US1] 建立驗證碼 E-Mail HTML 模板在 backend/app/templates/emails/verification.html（包含驗證碼與說明）
+- [x] T027 [US1] 在 backend/app/__init__.py 註冊 auth blueprint
 
 ### 測試任務 - User Story 1
 
 **NOTE: 測試應先於實作撰寫，確保紅燈後再實作讓測試變綠燈**
 
-- [ ] T028 [P] [US1] 單元測試：台灣身分證驗證器在 backend/tests/unit/test_validators.py（測試有效/無效格式、檢查碼）
-- [ ] T029 [P] [US1] 單元測試：Member model 在 backend/tests/unit/test_models.py（測試欄位驗證、關聯）
-- [ ] T030 [P] [US1] 單元測試：VerificationCode model 在 backend/tests/unit/test_models.py（測試過期判斷、狀態轉換）
-- [ ] T031 [P] [US1] 單元測試：註冊服務在 backend/tests/unit/test_services.py（測試建立會員、密碼加密、身分證查重）
-- [ ] T032 [P] [US1] 單元測試：驗證碼服務在 backend/tests/unit/test_services.py（測試產生、驗證、過期處理）
-- [ ] T033 [P] [US1] 契約測試：註冊 API 在 backend/tests/contract/test_registration_api.py（測試 request/response schema 符合 OpenAPI 規格）
-- [ ] T034 [P] [US1] 契約測試：驗證 API 在 backend/tests/contract/test_registration_api.py（測試驗證流程的 API 契約）
-- [ ] T035 [P] [US1] 整合測試：完整註冊流程在 backend/tests/integration/test_registration_flow.py（從註冊到收到驗證碼）
-- [ ] T036 [P] [US1] 整合測試：完整驗證流程在 backend/tests/integration/test_verification_flow.py（從輸入驗證碼到帳號啟用）
-- [ ] T037 [US1] 整合測試：未驗證帳號登入在 backend/tests/integration/test_registration_flow.py（測試功能限制提示）
+- [x] T028 [P] [US1] 單元測試：台灣身分證驗證器在 backend/tests/unit/test_validators.py（測試有效/無效格式、檢查碼）
+- [x] T029 [P] [US1] 單元測試：Member model 在 backend/tests/unit/test_models.py（測試欄位驗證、關聯）
+- [x] T030 [P] [US1] 單元測試：VerificationCode model 在 backend/tests/unit/test_models.py（測試過期判斷、狀態轉換）
+- [x] T031 [P] [US1] 單元測試：註冊服務在 backend/tests/unit/test_services.py（測試建立會員、密碼加密、身分證查重）
+- [x] T032 [P] [US1] 單元測試：驗證碼服務在 backend/tests/unit/test_services.py（測試產生、驗證、過期處理）
+- [x] T033 [P] [US1] 契約測試：註冊 API 在 backend/tests/contract/test_registration_api.py（測試 request/response schema 符合 OpenAPI 規格）
+- [x] T034 [P] [US1] 契約測試：驗證 API 在 backend/tests/contract/test_registration_api.py（測試驗證流程的 API 契約）
+- [x] T035 [P] [US1] 整合測試：完整註冊流程在 backend/tests/integration/test_registration_flow.py（從註冊到收到驗證碼）
+- [x] T036 [P] [US1] 整合測試：完整驗證流程在 backend/tests/integration/test_verification_flow.py（從輸入驗證碼到帳號啟用）
+- [x] T037 [US1] 整合測試：未驗證帳號登入在 backend/tests/integration/test_registration_flow.py（測試功能限制提示）
 
 **Checkpoint**: 此時 User Story 1 應完全可運作且可獨立測試，構成 MVP
 
