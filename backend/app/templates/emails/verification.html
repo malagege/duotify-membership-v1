@@ -1,0 +1,46 @@
+{% extends "emails/base.html" %}
+
+{% block content %}
+<div class="header">驗證您的 Duotify 帳號</div>
+
+<p>親愛的 {{ name }} 您好，</p>
+
+<p>感謝您在 Duotify 上註冊帳號！為了確保帳號安全，請使用以下 6 位數驗證碼完成帳號驗證：</p>
+
+<div class="code-box">{{ code }}</div>
+
+<p><strong>重要提示：</strong></p>
+<ul style="margin-left: 20px; margin-top: 10px; margin-bottom: 20px;">
+    <li>此驗證碼有效期為 <strong>5 分鐘</strong></li>
+    <li>請勿將驗證碼分享給任何人</li>
+    <li>Duotify 工作人員不會要求您提供此驗證碼</li>
+</ul>
+
+<p>
+    <a href="http://localhost:5000/verify.html?member_id=1" style="
+        display: inline-block;
+        padding: 12px 24px;
+        background-color: #007bff;
+        color: white;
+        text-decoration: none;
+        border-radius: 6px;
+        font-weight: bold;
+    ">
+        點擊此處驗證帳號
+    </a>
+</p>
+
+<p style="margin-top: 20px; color: #666;">如果這不是您的帳號，請忽略此 E-Mail。</p>
+
+<div class="note">
+    <strong>需要幫助？</strong>如您在驗證過程中遇到問題，請聯絡我們的支援團隊。
+</div>
+
+<div class="footer">
+    <p>© 2025 Duotify. All rights reserved.</p>
+    <p>
+        <a href="http://localhost:5000" style="color: #007bff; text-decoration: none;">訪問 Duotify</a> | 
+        <a href="http://localhost:5000/help" style="color: #007bff; text-decoration: none;">幫助中心</a>
+    </p>
+</div>
+{% endblock %}

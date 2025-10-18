@@ -1,0 +1,549 @@
+openapi: 3.0.3
+info:
+  title: 會員註冊 API
+  description: Duotify 會員註冊與驗證流程 API 規格
+  version: 1.0.0
+  contact:
+    name: Duotify Team
+
+servers:
+  - url: http://localhost:5000
+    description: 開發環境
+  - url: https://api.duotify.com
+    description: 生產環境
+
+tags:
+  - name: Registration
+    description: 會員註冊相關端點
+  - name: Verification
+    description: E-Mail 驗證相關端點
+
+paths:
+  /api/register:
+    post:
+      tags:
+        - Registration
+      summary: 註冊新會員
+      description: |
+        建立新會員帳號並寄送 E-Mail 驗證碼。
+        
+        **驗證規則**:
+        - 身分證字號: 台灣身分證格式 (1 英文 + 9 數字) 且通過檢查碼驗證
+        - 密碼: 8-20 字元，必須包含大小寫英文與數字
+        - E-Mail: 標準格式
+        
+        **行為**:
+        - 檢查身分證字號是否已註冊
+        - 產生 6 位數驗證碼（5 分鐘有效）
+        - 寄送驗證碼至 E-Mail
+        - 不自動登入
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+            examples:
+              valid:
+                summary: 有效的註冊請求
+                value:
+                  taiwan_id: "A123456789"
+                  name: "王小明"
+                  email: "wang@example.com"
+                  password: "Pass1234"
+      responses:
+        '201':
+          description: 註冊成功，驗證碼已寄送
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegisterResponse'
+              example:
+                success: true
+                message: "註冊成功，請查收 E-Mail 並輸入驗證碼"
+                data:
+                  member_id: 1
+                  email: "wang@example.com"
+                  next_step: "/verify"
+        '400':
+          description: 請求驗證失敗
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                invalid_taiwan_id:
+                  summary: 身分證字號格式錯誤
+                  value:
+                    success: false
+                    error: "身分證字號格式錯誤"
+                    field: "taiwan_id"
+                invalid_password:
+                  summary: 密碼格式錯誤
+                  value:
+                    success: false
+                    error: "密碼必須為 8-20 字元，包含大小寫英文與數字"
+                    field: "password"
+        '409':
+          description: 身分證字號已註冊
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                error: "此身分證字號已註冊"
+                field: "taiwan_id"
+        '500':
+          description: 伺服器錯誤
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                error: "系統錯誤，請稍後再試"
+
+  /api/verify:
+    post:
+      tags:
+        - Verification
+      summary: 驗證 E-Mail
+      description: |
+        使用驗證碼完成 E-Mail 驗證。
+        
+        **驗證規則**:
+        - 驗證碼必須為 6 位數字
+        - 驗證碼未過期（5 分鐘內）
+        - 驗證碼未被使用過
+        
+        **行為**:
+        - 驗證成功後將會員狀態設為已驗證
+        - 標記驗證碼為已使用
+        - 不自動登入
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VerifyRequest'
+            example:
+              member_id: 1
+              code: "123456"
+      responses:
+        '200':
+          description: 驗證成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VerifyResponse'
+              example:
+                success: true
+                message: "驗證成功，您的帳號已啟用"
+                data:
+                  is_verified: true
+                  next_step: "/login"
+        '400':
+          description: 驗證碼格式錯誤
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                error: "驗證碼必須為 6 位數字"
+                field: "code"
+        '404':
+          description: 找不到會員或驗證碼錯誤
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                member_not_found:
+                  summary: 會員不存在
+                  value:
+                    success: false
+                    error: "找不到此會員"
+                    field: "member_id"
+                invalid_code:
+                  summary: 驗證碼錯誤
+                  value:
+                    success: false
+                    error: "驗證碼錯誤"
+                    field: "code"
+        '410':
+          description: 驗證碼已過期
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                error: "驗證碼已過期，請重新取得"
+                field: "code"
+                actions:
+                  - action: "resend"
+                    label: "重新寄送驗證碼"
+                    endpoint: "/api/resend-code"
+
+  /api/resend-code:
+    post:
+      tags:
+        - Verification
+      summary: 重新寄送驗證碼
+      description: |
+        重新產生並寄送驗證碼給會員。
+        
+        **限制**:
+        - 距離上次寄送必須超過 1 分鐘
+        - 會員必須存在且未驗證
+        
+        **行為**:
+        - 產生新的 6 位數驗證碼
+        - 舊驗證碼仍然有效（直到過期）
+        - 寄送新驗證碼至 E-Mail
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResendCodeRequest'
+            example:
+              member_id: 1
+      responses:
+        '200':
+          description: 驗證碼已重新寄送
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResendCodeResponse'
+              example:
+                success: true
+                message: "驗證碼已重新寄送至您的 E-Mail"
+                data:
+                  email: "wang@example.com"
+                  next_resend_at: "2025-10-18T12:06:00Z"
+        '400':
+          description: 請求驗證失敗
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                error: "會員已完成驗證，無需重新寄送"
+        '404':
+          description: 找不到會員
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                error: "找不到此會員"
+                field: "member_id"
+        '429':
+          description: 寄送頻率過高
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                error: "請等待 1 分鐘後再重新寄送"
+                retry_after: 45
+
+  /api/login:
+    post:
+      tags:
+        - Registration
+      summary: 會員登入
+      description: |
+        使用身分證字號或 E-Mail 搭配密碼登入。
+        
+        **行為**:
+        - 驗證帳號密碼
+        - 未驗證會員可登入但功能受限
+        - 已驗證會員可使用所有功能
+        - 回傳驗證狀態供前端判斷
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+            examples:
+              by_taiwan_id:
+                summary: 使用身分證字號登入
+                value:
+                  identifier: "A123456789"
+                  password: "Pass1234"
+              by_email:
+                summary: 使用 E-Mail 登入
+                value:
+                  identifier: "wang@example.com"
+                  password: "Pass1234"
+      responses:
+        '200':
+          description: 登入成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+              examples:
+                verified_member:
+                  summary: 已驗證會員
+                  value:
+                    success: true
+                    message: "登入成功"
+                    data:
+                      member_id: 1
+                      name: "王小明"
+                      email: "wang@example.com"
+                      is_verified: true
+                      session_token: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+                unverified_member:
+                  summary: 未驗證會員
+                  value:
+                    success: true
+                    message: "登入成功，但您的帳號尚未驗證，部分功能將受限"
+                    data:
+                      member_id: 1
+                      name: "王小明"
+                      email: "wang@example.com"
+                      is_verified: false
+                      session_token: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+                      restrictions:
+                        - "無法修改個人資料"
+                        - "無法使用核心業務功能"
+                      verify_url: "/verify"
+        '401':
+          description: 帳號或密碼錯誤
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                error: "帳號或密碼錯誤"
+
+components:
+  schemas:
+    RegisterRequest:
+      type: object
+      required:
+        - taiwan_id
+        - name
+        - email
+        - password
+      properties:
+        taiwan_id:
+          type: string
+          pattern: '^[A-Z][12]\d{8}$'
+          description: 台灣身分證字號
+          example: "A123456789"
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+          description: 會員姓名
+          example: "王小明"
+        email:
+          type: string
+          format: email
+          maxLength: 255
+          description: E-Mail 地址
+          example: "wang@example.com"
+        password:
+          type: string
+          minLength: 8
+          maxLength: 20
+          pattern: '^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).+$'
+          description: 密碼（8-20 字元，必須包含大小寫英文與數字）
+          example: "Pass1234"
+
+    RegisterResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        message:
+          type: string
+          example: "註冊成功，請查收 E-Mail 並輸入驗證碼"
+        data:
+          type: object
+          properties:
+            member_id:
+              type: integer
+              example: 1
+            email:
+              type: string
+              example: "wang@example.com"
+            next_step:
+              type: string
+              example: "/verify"
+
+    VerifyRequest:
+      type: object
+      required:
+        - member_id
+        - code
+      properties:
+        member_id:
+          type: integer
+          description: 會員 ID
+          example: 1
+        code:
+          type: string
+          pattern: '^\d{6}$'
+          description: 6 位數驗證碼
+          example: "123456"
+
+    VerifyResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        message:
+          type: string
+          example: "驗證成功，您的帳號已啟用"
+        data:
+          type: object
+          properties:
+            is_verified:
+              type: boolean
+              example: true
+            next_step:
+              type: string
+              example: "/login"
+
+    ResendCodeRequest:
+      type: object
+      required:
+        - member_id
+      properties:
+        member_id:
+          type: integer
+          description: 會員 ID
+          example: 1
+
+    ResendCodeResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        message:
+          type: string
+          example: "驗證碼已重新寄送至您的 E-Mail"
+        data:
+          type: object
+          properties:
+            email:
+              type: string
+              example: "wang@example.com"
+            next_resend_at:
+              type: string
+              format: date-time
+              description: 下次可重新寄送的時間
+              example: "2025-10-18T12:06:00Z"
+
+    LoginRequest:
+      type: object
+      required:
+        - identifier
+        - password
+      properties:
+        identifier:
+          type: string
+          description: 身分證字號或 E-Mail
+          example: "A123456789"
+        password:
+          type: string
+          description: 密碼
+          example: "Pass1234"
+
+    LoginResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        message:
+          type: string
+          example: "登入成功"
+        data:
+          type: object
+          properties:
+            member_id:
+              type: integer
+              example: 1
+            name:
+              type: string
+              example: "王小明"
+            email:
+              type: string
+              example: "wang@example.com"
+            is_verified:
+              type: boolean
+              example: true
+            session_token:
+              type: string
+              description: JWT session token
+              example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+            restrictions:
+              type: array
+              items:
+                type: string
+              description: 功能限制清單（僅未驗證會員）
+              example:
+                - "無法修改個人資料"
+                - "無法使用核心業務功能"
+            verify_url:
+              type: string
+              description: 驗證頁面 URL（僅未驗證會員）
+              example: "/verify"
+
+    ErrorResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        error:
+          type: string
+          description: 錯誤訊息
+          example: "身分證字號格式錯誤"
+        field:
+          type: string
+          description: 發生錯誤的欄位（選填）
+          example: "taiwan_id"
+        retry_after:
+          type: integer
+          description: 重試等待秒數（選填，用於 429 錯誤）
+          example: 45
+        actions:
+          type: array
+          description: 可執行的動作（選填）
+          items:
+            type: object
+            properties:
+              action:
+                type: string
+              label:
+                type: string
+              endpoint:
+                type: string
+
+  securitySchemes:
+    SessionToken:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT session token from login
+
+security:
+  - SessionToken: []

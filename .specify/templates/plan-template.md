@@ -3,6 +3,8 @@
 **Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
 **Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
 
+**⚠️ CONSTITUTION REQUIREMENT**: This implementation plan MUST be written in Traditional Chinese (zh-TW) as mandated by the project constitution.
+
 **Note**: This template is filled in by the `/speckit.plan` command. See `.specify/templates/commands/plan.md` for the execution workflow.
 
 ## Summary
@@ -31,7 +33,12 @@
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+**Language Requirement (NON-NEGOTIABLE)**: 
+- ✅ All specifications and plans are written in Traditional Chinese (zh-TW)
+- ✅ User-facing documentation uses Traditional Chinese
+- ✅ Technical implementation details may use English for clarity
+
+[Additional gates determined based on constitution file]
 
 ## Project Structure
 
