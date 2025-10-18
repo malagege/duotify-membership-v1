@@ -22,6 +22,9 @@ def create_app(config_name=None):
     migrate.init_app(app, db)
     mail.init_app(app)
     
+    # Import models to register them with SQLAlchemy
+    from app.models import member, verification
+    
     # Register blueprints
     from app.routes import auth_bp
     app.register_blueprint(auth_bp)
