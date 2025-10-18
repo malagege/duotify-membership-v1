@@ -1,50 +1,51 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+SYNC IMPACT REPORT
+==================
+Version Change: Template → 1.0.0
+Added Principles:
+  - Traditional Chinese Documentation (NON-NEGOTIABLE)
+Modified Templates:
+  ✅ .specify/templates/spec-template.md - Language requirement added
+  ✅ .specify/templates/plan-template.md - Language requirement added
+  ✅ .specify/templates/tasks-template.md - Language requirement added
+Follow-up TODOs: None
+-->
+
+# Duotify Membership v1 Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Traditional Chinese Documentation (NON-NEGOTIABLE)
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+All specifications, plans, and user-facing documentation MUST be written in Traditional Chinese (zh-TW).
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+**Rationale**: This ensures consistency in communication with the target audience and stakeholders who require Traditional Chinese documentation. By making this non-negotiable, we eliminate ambiguity in documentation standards and ensure all team members understand the language requirements from the start of any feature development.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
-
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
-
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
-
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
-
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
-
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+**Requirements**:
+- All files in `/specs/` directory MUST use Traditional Chinese
+- All `spec.md`, `plan.md`, and user-facing documentation MUST use Traditional Chinese
+- User scenarios, acceptance criteria, and success metrics MUST be written in Traditional Chinese
+- Technical implementation details and code comments MAY use English for technical clarity
+- README files and public-facing documentation MUST use Traditional Chinese
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+### Amendment Process
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+This constitution supersedes all other development practices. Any amendments require:
+1. Documentation of proposed changes with rationale
+2. Review and approval by project stakeholders
+3. Version update following semantic versioning rules
+4. Migration plan for existing documentation if applicable
+
+### Versioning Policy
+
+- **MAJOR**: Backward incompatible governance changes or principle removals/redefinitions
+- **MINOR**: New principles added or materially expanded guidance
+- **PATCH**: Clarifications, wording improvements, non-semantic refinements
+
+### Compliance
+
+All specification documents, implementation plans, and user-facing materials must be reviewed for compliance with this constitution before approval. Any deviations must be explicitly justified and documented.
+
+**Version**: 1.0.0 | **Ratified**: 2025-10-18 | **Last Amended**: 2025-10-18
